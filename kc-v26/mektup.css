@@ -1,0 +1,11 @@
+
+.study .photo button.spot0{inset:9% auto auto 12%;width:18%;height:44%;transform:none;background:none;border:0;box-shadow:none;border-radius:0}
+.study .spot0:before{display:none}.study .spot0:hover{box-shadow:inset 0 0 26px #ffdf8377}
+.letter{font:700 23px caveat;color:#ffe0a0;transform:rotate(-3deg)}
+.academy dialog.post[open]{display:block;width:min(92vw,580px);padding:0;background:none;border:none;overflow:visible;perspective:950px;color:#362517}
+.post .paperNote{background:linear-gradient(104deg,#efe1bb,#fff9df 55%,#f4e8c5);padding:42px 6% 28px;box-shadow:0 15px 55px #0008;animation:unseal .65s ease-out}
+.post .paperNote h2{font:700 clamp(24px,4vw,36px) caveat;margin:0 0 20px}.paperNote a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 0;border-block-start:1px solid #91704d60;text-align:left}.paperNote em{font:700 23px caveat}.paperNote b,.paperNote a:last-child{font-size:14px}.paperNote a:hover{color:#913316}.paperNote p{font:700 21px caveat}.academy .post .close{color:white}.fold{position:absolute;inset:0;background:#b49159;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;animation:flap .55s both}
+@keyframes unseal{from{transform:translateY(25%) rotate(-4deg);opacity:.1}}@keyframes flap{to{transform:rotateX(-180deg);opacity:0}}
+.academy dialog:not(.post) .atlas .marker:last-of-type{top:82%!important}
+
+.fold{pointer-events:none;opacity:0}.post[open] .fold{animation:flap .55s both}@keyframes flap{from{opacity:1;transform:rotateX(0)}to{opacity:0;transform:rotateX(-180deg)}}@media(prefers-reduced-motion:reduce){.fold{display:none}}
