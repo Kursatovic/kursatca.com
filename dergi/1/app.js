@@ -27,7 +27,7 @@ const ARTICLES = [
   { magPage: 21, printPage: 'S. 20', title: 'Harika Kitap Önerileri', author: 'Gökçe Kardaş', color: [195, 156, 82] },
   { magPage: 22, printPage: 'S. 21', title: 'Mekipo ve Büyük Not', author: 'Ayaz Arın Toprak', color: [82, 118, 168] },
   { magPage: 23, printPage: 'S. 22', title: 'Star Wars Evreninden Favorilerim', author: 'Mila Arifoğlu', color: [62, 92, 158] },
-  { magPage: 24, printPage: 'S. 23', title: 'Kâğıdın Sessiz Sanatı: Origami', author: 'Selin Yüregilli', color: [195, 92, 84] },
+  { magPage: 24, printPage: 'S. 23', title: 'Kâğıdın Sessiz Sanatı: Origami', author: 'Selen Yüregilli', color: [195, 92, 84] },
   { magPage: 25, printPage: 'S. 24', title: 'Benim LEGO Koleksiyonum', author: 'Ahmet Buğra Durmaz', color: [205, 142, 62] },
   { magPage: 26, printPage: 'S. 25', title: 'Süper Gücüm: Nezaket', author: 'Uzm. Psk. Dan. Melde Işıl Yücel', color: [118, 158, 126] },
   { magPage: 27, printPage: 'S. 26', title: 'Nezaketin Süper Gücü & Empati Testi', author: 'Uzm. Psk. Dan. Melde Işıl Yücel', color: [128, 164, 132] },
@@ -439,7 +439,7 @@ function computeResponsiveFraming() {
 // 6. LOADING ASSETS & INITIALIZING THE 14 SHEETS
 // ============================================================================
 async function initMagazine() {
-  const res = await fetch('assets/pages.json?v=6');
+  const res = await fetch('assets/pages.json?v=7');
   state.pagesMeta = await res.json();
 
   const loader = new THREE.TextureLoader();

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bozkırın Efendileri — Panoramik Keşif</title>
+  <link rel="stylesheet" href="style.css?v=v5" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body><button hidden id="waiting" aria-live="polite"></button>
+  <!-- 4K Panoramik WebGL Sahne -->
+  <div id="scene-container" aria-label="Bozkırın Efendileri panoramik sahne"></div>
+
+  <!-- Geçiş ve Sabah Uyanış Işık Katmanları -->
+  <div id="transition-curtain" aria-hidden="true"></div>
+  <div id="morning-wake-layer" class="hidden" aria-hidden="true">
+    <div class="wake-card">
+      <div class="eyebrow">Hikâyenin Sonu · Sabah Güneşi</div>
+      <h2>Yüzüne vuran güneşle yeni güne uyandın</h2>
+      <blockquote class="story-quote">
+        “Yüzüme vuran güneşle yeni güne uyandım. Uyanmamla büyük bir şaşkınlık belirdi suratımda. ... Mesela yer yatağında yatmıyordum. Çadırda ise hiç değildim. Yatağımın içinde şöyle bir doğruldum ve anladım ki gördüklerim sadece bir rüyaymış.”
+      </blockquote>
+      <p class="wake-sub">Bozkırda geçirdiğin bu günün ardından şimdi tüm öğrendiklerini bir araya getirip büyük resmi görme zamanı.</p>
+      <div class="wake-actions">
+        <button id="wake-to-bigpicture-btn" class="btn primary" type="button">Büyük Resmi İncele</button>
+        <button id="wake-close-btn" class="btn secondary" type="button">Sahneye Dön</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keşif ve Geçiş İşaretçileri -->
+  <div id="labels-layer"></div>
+
+  <!-- Giriş Ekranı -->
+  <div id="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="intro-card motif-top">
+      <div class="eyebrow">Büyük Hun Devleti · Orta Asya Bozkırı</div>
+      <h1 id="intro-title">Bozkırın Efendileri</h1>
+      <blockquote class="story-quote">
+        “Kara kıl çadırımızın içinde bir köşeye sinmiş öylece oturuyorum. Kolumu, oldukça düzenli bir şekilde üst üste yerleştirdiğimiz yataklarımıza dayamışım, elim çenemin altında. Tam karşımda ise tahtadan yapılma beşiğine belenmiş kardeşim duruyor.”
+      </blockquote>
+      <p class="intro-sub">
+        Çadırdaki eşyalardan başlayıp Şahtay’ın yanına çık. Bozkırda hayatı şekillendiren ipuçlarını bul.
+      </p>
+      <div id="load-error-box" class="load-error hidden">
+        <p id="load-error-text">Sahne görselleri yüklenirken bir sorun oluştu.</p>
+        <button id="retry-load-btn" class="btn secondary" type="button">Yeniden dene</button>
+      </div>
+      <div class="intro-actions">
+        <button id="start-btn" class="btn primary" type="button" disabled>Sahneler hazırlanıyor...</button>
+      </div>
+      <div class="intro-hint">Etrafa bakmak için ekranı sürükle veya ok tuşlarını kullan.</div>
+    </div>
+  </div>
+
+  <!-- Üst Çubuk (İnce, Çevreyi Kapatmayan Toprak-Keçe Tasarım) -->
+  <header id="hud-top" class="hidden">
+    <div class="scene-badge-box">
+      <div class="scene-title-line">
+        <span id="scene-counter" class="scene-num">1 / 8</span>
+        <strong id="scene-name">Kara Kıl Çadır</strong>
+        <span id="scene-kind-pill" class="kind-pill story">Hikâyede Yaşanan</span>
+      </div>
+      <div id="scene-area" class="scene-area-line">Aile ve günlük yaşam</div>
+    </div>
+
+    <div class="hud-toolbar">
+      <button id="open-tasks-btn" class="tool-btn" type="button">Görevler <span id="tasks-count" class="count-tag">0/8</span></button>
+      <button id="open-notebook-btn" class="tool-btn" type="button">Defter <span id="notebook-count" class="count-tag">0</span></button>
+      <button id="open-map-btn" class="tool-btn" type="button">Kavram Haritası</button>
+      <button id="open-concepts-btn" class="tool-btn" type="button">Kavramlar <span id="concepts-count" class="count-tag">0/10</span></button>
+      <button id="open-bigpicture-btn" class="tool-btn accent" type="button">Büyük Resim</button>
+      <button id="toggle-pins-btn" class="tool-btn" type="button" title="İşaretçileri gizle veya göster">İşaretleri gizle</button>
+      <button id="quick-mute-btn" class="tool-btn" type="button" aria-label="Sesi kapat">Sesi kapat</button>
+      <div class="settings-wrap">
+        <button id="settings-btn" class="tool-btn" type="button" aria-expanded="false">Ayarlar</button>
+        <div id="settings-menu" class="settings-menu hidden">
+          <label class="toggle-row">
+            <span>Orta Asya ezgisi</span>
+            <input type="checkbox" id="toggle-music" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Mekâna göre çevre sesleri</span>
+            <input type="checkbox" id="toggle-ambience" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Hareketi azalt</span>
+            <input type="checkbox" id="toggle-reduced-motion" />
+          </label>
+          <div class="menu-divider"></div>
+          <button id="open-quiz-shortcut" class="menu-action" type="button">10 Kavram Eşleştirme Etkinliği</button>
+          <button id="open-discuss-shortcut" class="menu-action" type="button">Düşünelim, Tartışalım (2 Soru)</button>
+          <div class="menu-divider"></div>
+          <button id="fullscreen-btn" class="menu-action" type="button">Tam ekran aç / kapat</button>
+          <button id="reset-progress-btn" class="menu-action danger" type="button">İlerlemeyi sıfırla</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Temsili Canlandırma İnce Bilgilendirme Şeridi (Yalnızca Sahne 5, 6, 7'de görünür) -->
+  <div id="rep-banner" class="rep-banner hidden"></div>
+
+  <!-- Alt 8 Sahnelik İnce Gezinti Çubuğu -->
+  <nav id="hud-bottom" class="hidden" aria-label="8 sahnelik hikâye yolculuğu">
+    <div id="scene-tabs" class="scene-tabs"></div>
+  </nav>
+
+  <!-- Kompakt Nesne Bilgi Kartı (Çevre görünmeye devam eder — Madde 6) -->
+  <aside id="info-panel" class="info-card motif-top hidden" aria-live="polite">
+    <button id="close-info-btn" class="close-btn" type="button" aria-label="Kapat">×</button>
+    <div id="info-kind-row" class="info-meta-row"></div>
+    <h2 id="info-title">KARA KIL ÇADIR</h2>
+
+    <!-- Tıklanabilir Kategori İlişki Etiketleri (Madde 4) -->
+    <div id="info-categories" class="cat-chips" aria-label="İlişkili yaşam alanları"></div>
+    <div id="info-cat-detail" class="cat-detail hidden"></div>
+
+    <div class="info-section">
+      <div class="sec-title">Hikâyeden</div>
+      <blockquote id="info-quote" class="story-quote"></blockquote>
+    </div>
+
+    <div class="info-section">
+      <div class="sec-title">Ne öğreniyoruz?</div>
+      <p id="info-learning" class="info-text"></p>
+    </div>
+
+    <div class="info-section">
+      <div class="sec-title">Sen düşün</div>
+      <p id="info-think" class="think-text"></p>
+    </div>
+
+    <!-- İsteğe Bağlı Ayrıntılı Bilgi (Diyalog / Ek Bilgi) -->
+    <div id="info-more-wrap" class="hidden">
+      <button id="info-more-toggle" class="link-btn" type="button">Ayrıntılı bilgiyi göster</button>
+      <div id="info-more-content" class="more-box hidden"></div>
+    </div>
+
+    <div id="info-notice" class="notice-pill hidden"></div>
+
+    <div id="info-primary-links" class="info-special-links"></div>
+
+    <div class="info-footer-actions">
+      <button id="info-related-btn" class="btn secondary small" type="button">İlgili nesneleri bul</button>
+      <button id="info-continue-btn" class="btn primary small" type="button">Keşfe devam et</button>
+    </div>
+    <div id="info-related-list" class="related-list hidden"></div>
+  </aside>
+
+  <!-- 1. Görevler Modalı (8 Zekâ Çalıştıran Görev — Madde 7) -->
+  <div id="tasks-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card wide motif-top">
+      <button class="close-btn modal-close" data-close="tasks-modal" type="button" aria-label="Kapat">×</button>
+      <div class="eyebrow">Keşif Görevleri · 8 Etkinlik</div>
+      <h2>Hikâye ve Bozkır Görevleri</h2>
+      <p class="modal-lead">Her görev farklı bir beceriyi çalıştırır: kanıt avı, sınıflandırma, neden-sonuç, görsel keşif, karşılaştırma, çok yönlü düşünme ve kavram haritası.</p>
+      <div id="tasks-grid" class="tasks-grid"></div>
+    </div>
+  </div>
+
+  <!-- Tekil Görev Çözüm Modalı -->
+  <div id="task-solve-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card motif-top">
+      <button class="close-btn modal-close" data-close="task-solve-modal" type="button" aria-label="Kapat">×</button>
+      <div id="ts-eyebrow" class="eyebrow">Görev</div>
+      <h2 id="ts-title">Başlık</h2>
+      <p id="ts-question" class="modal-lead"></p>
+      <div id="ts-body"></div>
+      <div id="ts-feedback" class="feedback-box hidden"></div>
+      <div class="modal-footer between">
+        <button id="ts-goto-scene-btn" class="btn secondary hidden" type="button">İlgili sahneye git</button>
+        <button id="ts-check-btn" class="btn primary" type="button">Kontrol et</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Görsel Keşif Defteri Modalı (Madde 10) -->
+  <div id="notebook-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card wide motif-top">
+      <button class="close-btn modal-close" data-close="notebook-modal" type="button" aria-label="Kapat">×</button>
+      <div class="eyebrow">Görsel Keşif Defteri</div>
+      <h2>Keşfettiğin Nesneler ve Yaşam Alanları</h2>
+      <p class="modal-lead">Sahnelerde incelediğin nesneler küçük görselleri, hikâyeden alıntıları ve ilişkili yaşam alanlarıyla burada birikir. Bir kategori seçerek ortak unsurları birlikte görebilirsin.</p>
+      <div id="notebook-filters" class="filter-bar"></div>
+      <div id="notebook-grid" class="notebook-grid"></div>
+    </div>
+  </div>
+
+  <!-- 3. Etkileşimli Neden-Sonuç Kavram Haritası Modalı (Madde 5) -->
+  <div id="map-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card wide motif-top">
+      <button class="close-btn modal-close" data-close="map-modal" type="button" aria-label="Kapat">×</button>
+      <div class="eyebrow">Neden-Sonuç İlişkileri</div>
+      <h2>Etkileşimli Kavram Haritası</h2>
+      <p class="modal-lead">Eksik bırakılan kutulara tıklayarak coğrafya, hayvancılık, at kültürü ve devlet yönetimi arasındaki neden-sonuç zincirlerini kendin tamamla.</p>
+      <div id="concept-map-container" class="cmap-stack"></div>
+      <div id="cmap-picker" class="cmap-picker hidden">
+        <div id="cmap-picker-hint" class="cmap-hint"></div>
+        <div id="cmap-picker-options" class="cmap-opts"></div>
+        <div id="cmap-picker-feedback" class="feedback-box hidden"></div>
+      </div>
+      <div class="modal-footer between">
+        <span id="cmap-status" class="muted-note">Tamamlanan bağlantı: 0 / 7</span>
+        <button class="btn secondary modal-close" data-close="map-modal" type="button">Haritayı kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 10 Kavram Rehberi Modalı (Yalnızca Açılan Kavram İncelenmiş Sayılır — Madde 10) -->
+  <div id="concepts-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card wide motif-top">
+      <button class="close-btn modal-close" data-close="concepts-modal" type="button" aria-label="Kapat">×</button>
+      <div class="eyebrow">Kavram Rehberi · 10 Temel Kavram</div>
+      <h2>Kavramları Tek Tek İncele</h2>
+      <p class="modal-lead">Her kavramın üzerine tıklayarak kaynak sayfadaki tanımını ve hikâyedeki yerini aç. Yalnızca açtığın kavramlar incelenmiş olarak kaydedilir.</p>
+      <div id="concepts-list" class="concepts-accordion"></div>
+      <div class="modal-footer between">
+        <span id="concepts-reviewed-note" class="muted-note">İncelenen kavram: 0 / 10</span>
+        <button id="concepts-to-quiz-btn" class="btn primary" type="button">10 Kavram Etkinliğine Geç</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Büyük Resim Modalı (Madde 11: Ana Soru + Etkinlik ve Düşünme Sorularına Köprü) -->
+  <div id="bigpicture-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card wide motif-top">
+      <button class="close-btn modal-close" data-close="bigpicture-modal" type="button" aria-label="Kapat">×</button>
+      <div class="eyebrow">Büyük Resim · Bütüncül Sentez</div>
+      <h2>“Orta Asya'nın coğrafi özellikleri Türklerin yaşam biçimini nasıl etkilemiştir?”</h2>
+      <p class="modal-lead">Keşfettiğin nesneler, kavramlar ve neden-sonuç haritasından yararlanarak coğrafyanın beş yaşam alanına etkisini kendi cümlelerinle özetle.</p>
+      <div id="bp-pillars" class="bp-grid"></div>
+      <div class="bp-summary-box">
+        <label for="bp-final-essay" class="input-label">Genel değerlendirmen (Tüm alanları bağlayan kısa özetin):</label>
+        <textarea id="bp-final-essay" rows="3" placeholder="Orta Asya’nın sert bozkır iklimi otlak ihtiyacını doğurmuş, bu durum hayvancılığı, konargöçer çadır yaşamını, at kültürünü ve boyların birliğini şekillendirmiştir..."></textarea>
+        <span id="bp-saved-note" class="muted-note"></span>
+      </div>
+      <div class="modal-footer between">
+        <span class="muted-note">Sentezini tamamladıktan sonra kitaptaki etkinliklere geçebilirsin.</span>
+        <div class="footer-group">
+          <button id="bp-to-quiz-btn" class="btn primary" type="button">10 Kavram Eşleştirme Etkinliği</button>
+          <button id="bp-to-discuss-btn" class="btn secondary" type="button">2 Düşünme Sorusu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 10 Kavramlık Eşleştirme Etkinliği Modalı -->
+  <div id="quiz-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card motif-top">
+      <button class="close-btn modal-close" data-close="quiz-modal" type="button" aria-label="Kapat">×</button>
+      <div class="eyebrow">Kitap Etkinliği · 10 Kavram Eşleştirme</div>
+      <h2>Kavramları Doğru Tanımlarla Eşleştir</h2>
+      <div id="quiz-prereq" class="prereq-note hidden">
+        <span>Bazı kavramları henüz açmadın. Önce incelemek ister misin?</span>
+        <button id="quiz-open-concepts-btn" class="link-btn" type="button">Kavram rehberini aç</button>
+      </div>
+      <div id="quiz-body">
+        <div class="quiz-meta">
+          <span>Soru <strong id="q-num">1</strong> / <strong id="q-total">10</strong></span>
+          <span>Doğru: <strong id="q-score">0</strong></span>
+        </div>
+        <div id="q-prompt" class="question-prompt"></div>
+        <div id="q-options" class="choice-grid"></div>
+        <div id="q-feedback" class="feedback-box hidden"></div>
+        <div class="modal-footer between">
+          <div class="footer-group">
+            <button id="q-concept-btn" class="btn secondary hidden" type="button">Kavramı incele</button>
+            <button id="q-scene-btn" class="btn secondary hidden" type="button">İlgili sahneye dön</button>
+          </div>
+          <button id="q-next-btn" class="btn primary hidden" type="button">Sonraki soru</button>
+        </div>
+      </div>
+      <div id="quiz-result" class="hidden">
+        <h3 id="q-final-title">Etkinlik tamamlandı</h3>
+        <p id="q-final-text" class="modal-lead"></p>
+        <div class="modal-footer">
+          <button id="q-to-discuss-btn" class="btn primary" type="button">Düşünelim, Tartışalım bölümüne geç</button>
+          <button id="q-restart-btn" class="btn secondary" type="button">Yeniden çöz</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Düşünelim, Tartışalım Modalı (Kitaptaki 2 Soru) -->
+  <div id="discuss-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card wide motif-top">
+      <button class="close-btn modal-close" data-close="discuss-modal" type="button" aria-label="Kapat">×</button>
+      <div class="eyebrow">Düşünelim, Tartışalım · Kitap Soruları</div>
+      <h2>Hikâyeye Dayalı Düşünme Soruları</h2>
+
+      <div class="discuss-block">
+        <h3>1. Türklerde hayvancılığın önemli bir faaliyet olmasının nedenleri nelerdir? Hikâyeden örnekler ile açıklayınız.</h3>
+        <textarea id="discuss-q1-input" rows="4" placeholder="Hikâyedeki yiyecek, barınma, giyim, göç ve ulaşım örneklerinden yararlanarak açıkla..."></textarea>
+        <div class="discuss-tools">
+          <button id="toggle-q1-examples" class="link-btn" type="button">Hikâyeden örnekleri göster / gizle</button>
+          <span id="q1-saved-note" class="muted-note"></span>
+        </div>
+        <ul id="q1-examples-list" class="examples-list hidden"></ul>
+      </div>
+
+      <div class="discuss-block">
+        <h3>2. Verilen kavramlardan siyaset ve hukuk alanı ile ilgili olanlara birer örnek veriniz.</h3>
+        <div class="classify-row">
+          <div>
+            <label for="politics-select" class="input-label">Siyaset alanına örnek:</label>
+            <select id="politics-select"></select>
+          </div>
+          <div>
+            <label for="law-select" class="input-label">Hukuk alanına örnek:</label>
+            <select id="law-select"></select>
+          </div>
+        </div>
+        <label for="discuss-q2-input" class="input-label">Neden bu alanlarla ilgili olduğunu kısaca açıkla:</label>
+        <textarea id="discuss-q2-input" rows="3" placeholder="Seçtiğin kavramların siyaset ve hukuk alanıyla bağlantısını yaz..."></textarea>
+        <div id="discuss-q2-feedback" class="feedback-box hidden"></div>
+        <div class="modal-footer">
+          <button id="check-discuss-q2-btn" class="btn primary" type="button">Kontrol et ve kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js?v=v5"></script>
+</body>
+</html>

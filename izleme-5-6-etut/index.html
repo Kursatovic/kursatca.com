@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7. Sınıf Sosyal Bilgiler • İzleme 5 &amp; 6 Etüt Testi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst Araç Çubuğu -->
+    <header class="topbar">
+      <div class="brand">
+        <a class="back-link" href="/#konu/43" title="Yavuz - III. Murad konusuna dön">← Konu Sayfası</a>
+        <span class="brand-badge">7. SINIF</span>
+        <div class="brand-text">
+          <h1>Sosyal Bilgiler Etüt Testi</h1>
+          <p class="brand-sub">İzleme 5 &amp; İzleme 6 • 20 Soru</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <!-- Kaynak Filtresi -->
+        <div class="segmented" role="group" aria-label="Deneme seçimi">
+          <button type="button" class="seg-btn active" data-filter="all">Tümü (20)</button>
+          <button type="button" class="seg-btn" data-filter="5">İzleme 5</button>
+          <button type="button" class="seg-btn" data-filter="6">İzleme 6</button>
+        </div>
+
+        <!-- Mod Seçimi -->
+        <div class="segmented" role="group" aria-label="Çözüm modu">
+          <button type="button" class="seg-btn active" data-mode="study" title="Şık seçince doğru/yanlış ve çözüm anında gösterilir">
+            Etüt Modu
+          </button>
+          <button type="button" class="seg-btn" data-mode="exam" title="Tüm soruları çözdükten sonra sonuçları gör">
+            Deneme Modu
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <!-- Kronometre -->
+        <button type="button" id="timerBtn" class="tool-btn timer-btn" title="Kronometreyi başlat / duraklat (Çift tıkla sıfırla)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+          <span id="timerText">00:00</span>
+        </button>
+
+        <!-- Yazı Boyutu -->
+        <div class="font-control" role="group" aria-label="Yazı boyutu">
+          <button type="button" id="fontDownBtn" class="icon-btn" title="Yazıyı küçült">A−</button>
+          <button type="button" id="fontResetBtn" class="icon-btn" title="Varsayılan boyut">A</button>
+          <button type="button" id="fontUpBtn" class="icon-btn" title="Yazıyı büyüt (Tahta için)">A+</button>
+        </div>
+
+        <!-- Tam Ekran -->
+        <button type="button" id="fullscreenBtn" class="tool-btn" title="Tam ekran (F)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          <span class="hide-sm">Tam Ekran</span>
+        </button>
+
+        <!-- Sonuç / Etüt Karnesi -->
+        <button type="button" id="summaryBtn" class="tool-btn primary-soft" title="Etüt özetini ve sonuçları görüntüle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 15v-5M12 15V7M17 15v-8"/></svg>
+          <span id="summaryBtnLabel">Özet</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Ana İçerik -->
+    <div class="workspace">
+      <!-- Sol Panel: Soru Haritası ve Tahta Araçları -->
+      <aside class="sidebar" aria-label="Soru listesi ve araçlar">
+        <div class="sidebar-card">
+          <div class="sidebar-head">
+            <h2>Soru Haritası</h2>
+            <span id="progressCount" class="muted-badge">0 / 20</span>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+
+          <div class="mini-stats">
+            <div class="stat-pill stat-correct">
+              <span class="stat-dot"></span>
+              <span>Doğru</span>
+              <strong id="statCorrect">0</strong>
+            </div>
+            <div class="stat-pill stat-wrong">
+              <span class="stat-dot"></span>
+              <span>Yanlış</span>
+              <strong id="statWrong">0</strong>
+            </div>
+            <div class="stat-pill stat-blank">
+              <span class="stat-dot"></span>
+              <span>Boş</span>
+              <strong id="statBlank">20</strong>
+            </div>
+          </div>
+
+          <div id="questionGrid" class="question-grid" role="list"></div>
+
+          <div class="legend">
+            <span><i class="lg-dot lg-current"></i>Şu an</span>
+            <span><i class="lg-dot lg-correct"></i>Doğru</span>
+            <span><i class="lg-dot lg-wrong"></i>Yanlış</span>
+            <span><i class="lg-dot lg-flag"></i>Tekrar</span>
+          </div>
+        </div>
+
+        <!-- Tahta Çizim & Oturum Araçları -->
+        <div class="sidebar-card">
+          <div class="sidebar-head">
+            <h2>Tahta Kalemi</h2>
+            <button type="button" id="drawToggleBtn" class="chip-toggle" aria-pressed="false">Kapalı</button>
+          </div>
+          <div id="drawControls" class="draw-controls disabled">
+            <div class="pen-row">
+              <button type="button" class="pen-swatch active" data-tool="pen-red" title="Kırmızı kalem">
+                <span class="swatch-dot" style="background:#dc2626"></span>Kırmızı
+              </button>
+              <button type="button" class="pen-swatch" data-tool="pen-blue" title="Mavi kalem">
+                <span class="swatch-dot" style="background:#1d4ed8"></span>Mavi
+              </button>
+              <button type="button" class="pen-swatch" data-tool="highlighter" title="Sarı fosforlu vurgulayıcı">
+                <span class="swatch-dot" style="background:#facc15"></span>Fosforlu
+              </button>
+            </div>
+            <button type="button" id="clearDrawBtn" class="ghost-btn full-width">Bu Sorunun Çizimini Temizle</button>
+          </div>
+          <p class="hint-text">İpucu: Şıkların sağındaki <strong>×</strong> tuşuyla veya sağ tıkla şık eleyebilirsiniz.</p>
+        </div>
+
+        <div class="sidebar-actions">
+          <button type="button" id="shuffleBtn" class="ghost-btn" title="Soruların sırasını karıştır">Karıştır</button>
+          <button type="button" id="resetBtn" class="ghost-btn danger-ghost" title="Tüm yanıtları ve çizimleri sıfırla">Sıfırla</button>
+        </div>
+      </aside>
+
+      <!-- Sağ Panel: Aktif Soru Sahnesi -->
+      <main class="stage">
+        <article id="questionCard" class="question-card">
+          <!-- Soru üst bilgisi -->
+          <div class="q-header">
+            <div class="q-meta">
+              <span id="qIndexPill" class="q-index-pill">Soru 1 / 20</span>
+              <span id="qSourceBadge" class="q-source-badge">İzleme 5 • Soru 1</span>
+              <span id="qTopicBadge" class="q-topic-badge">Konu</span>
+            </div>
+            <div class="q-header-actions">
+              <button type="button" id="flagBtn" class="icon-pill" title="Tekrar bakmak için işaretle">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M5 4h11l-2.5 4.5L16 13H5"/></svg>
+                <span>İşaretle</span>
+              </button>
+              <button type="button" id="revealBtn" class="icon-pill accent-pill" title="Cevabı ve çözümü göster (C)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Cevabı Göster</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Çizilebilir Soru İçeriği Alanı -->
+          <div id="drawableArea" class="drawable-area">
+            <canvas id="drawCanvas" class="draw-canvas" aria-label="Soru üzerinde çizim katmanı"></canvas>
+
+            <div id="questionBody" class="question-body"></div>
+            <div id="optionsList" class="options-list" role="radiogroup" aria-label="Seçenekler"></div>
+          </div>
+
+          <!-- Çözüm / Açıklama Kutusu -->
+          <section id="explanationBox" class="explanation-box hidden" aria-live="polite">
+            <div class="exp-head">
+              <span id="expStatusBadge" class="exp-status-badge">Doğru Cevap: B</span>
+              <span class="exp-title">Etüt Çözümü</span>
+            </div>
+            <p id="expText" class="exp-text"></p>
+          </section>
+
+          <!-- Alt Gezinme Çubuğu -->
+          <footer class="q-footer">
+            <button type="button" id="prevBtn" class="nav-btn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+              <span>Önceki</span>
+            </button>
+
+            <div class="footer-center">
+              <span id="examModeHint" class="footer-hint">Klavye: A-D şık seç • ← → soru değiştir • C cevap</span>
+              <button type="button" id="finishExamBtn" class="nav-btn primary-btn hidden">Testi Bitir ve Değerlendir</button>
+            </div>
+
+            <button type="button" id="nextBtn" class="nav-btn primary-btn">
+              <span>Sonraki</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </footer>
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <!-- Görsel Büyütme (Lightbox) Modalı -->
+  <div id="lightboxModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Görseli büyüt">
+    <div class="modal-backdrop" data-close-modal="lightboxModal"></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-bar">
+        <span id="lightboxCaption" class="lightbox-caption"></span>
+        <div class="lightbox-tools">
+          <button type="button" id="zoomOutBtn" class="icon-btn" title="Uzaklaştır">−</button>
+          <span id="zoomLevelText" class="zoom-label">100%</span>
+          <button type="button" id="zoomInBtn" class="icon-btn" title="Yakınlaştır">+</button>
+          <button type="button" class="icon-btn close-x" data-close-modal="lightboxModal" title="Kapat (Esc)">✕</button>
+        </div>
+      </div>
+      <div class="lightbox-viewport">
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Etüt Özeti / Sonuç Modalı -->
+  <div id="summaryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+    <div class="modal-backdrop" data-close-modal="summaryModal"></div>
+    <div class="summary-dialog">
+      <div class="summary-head">
+        <div>
+          <h2 id="summaryTitle">Etüt Sonuç Özeti</h2>
+          <p id="summarySubtitle" class="summary-sub">İzleme 5 ve İzleme 6 performans dağılımı</p>
+        </div>
+        <button type="button" class="icon-btn close-x" data-close-modal="summaryModal" title="Kapat">✕</button>
+      </div>
+
+      <div id="summaryContent" class="summary-content"></div>
+
+      <div class="summary-foot">
+        <button type="button" id="retryWrongBtn" class="nav-btn primary-btn">Yanlış ve Boşları Tekrar Çöz</button>
+        <button type="button" id="reviewAllBtn" class="nav-btn" data-close-modal="summaryModal">Sorulara Dön</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

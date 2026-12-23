@@ -32,6 +32,9 @@ function refine(){
  if(section==='konu'&&T[id]?.deck&&$('.sheet .row')&&!$('.pdfLink')){
   const href=T[id].href
   if(href&&href!=='#')$('.sheet .row').insertAdjacentHTML('beforeend','<a class="btn pdfLink" href="/'+href.replace(/^\//,'')+'">PDF görüntüleyici ↗</a>')
+  if(T[id].baslik==="Doğal ve Beşerî Çevre Özellikleri Arasındaki İlişki" && $('.pdfLink')) $('.pdfLink').insertAdjacentHTML('afterend','<a class="btn" href="/egitim/6-sinif/yeryuzu-sekilleri/">3B Yeryüzü Şekilleri ve Yaşam Atlası ↗</a>')
+  if(T[id].baslik==="Türkistan'da Kurulan İlk Türk Devletlerinin Medeniyetimize Katkıları" && $('.pdfLink')) $('.pdfLink').insertAdjacentHTML('afterend','<a class="btn" href="/bozkirin-efendileri/">Bozkırın Efendileri ↗</a><a class="btn" href="/ilk-turk-devletleri/">İlk Türk Devletleri 3B ↗</a>')
+  if((id==='43'||T[id].baslik==="Yavuz - III. Murad") && $('.pdfLink')) $('.pdfLink').insertAdjacentHTML('afterend','<a class="btn" href="/izleme-5-6-etut/">Etüt Testi (İzleme 5-6) ↗</a>')
  }
  if(key==='blog'&&$('.articles')&&!$('.issueLink'))$('.articles').insertAdjacentHTML('beforeend','<a class="story issueLink" href="/dergi/1/"><div class="coverArt"></div><div><small>Dergi · 36 sayfa</small><h2>Benim Sosyal Dünyam ↗</h2><p>1. sayı</p></div></a>')
  for(const a of document.querySelectorAll('header nav a')){

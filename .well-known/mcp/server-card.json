@@ -1,0 +1,46 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18",
+  "name": "kursatca.com",
+  "serverInfo": {
+    "name": "kursatca.com",
+    "title": "kursatca.com",
+    "version": "1.0.0"
+  },
+  "description": "Read-only search over the lessons, projects and articles on kursatca.com.",
+  "documentationUrl": "https://kursatca.com/llms.txt",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://kursatca.com/mcp"
+  },
+  "capabilities": {
+    "tools": {}
+  },
+  "authentication": {
+    "required": false
+  },
+  "tools": [
+    {
+      "name": "search_content",
+      "title": "Sitede ara",
+      "description": "Search kursatca.com (Turkish) for lessons for grades 5-12 in Social Studies and History, interactive 3D projects, games and articles. Returns titles and URLs. Omit query and give a grade to list that grade.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Search words, in Turkish. Example: Lozan"
+          },
+          "grade": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 12,
+            "description": "School grade, 5 to 12"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@ const sign=path=>`<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke
 const marks={sefer:sign('<path d="M4 30Q12 27 23 35Q34 27 44 30L36 39H12Z M23 28V5L8 24Z M29 12L40 24H29Z"/>'),dergi:sign('<path stroke-width="7" d="M7 6V42M38 6L17 24L38 42M24 24H43"/>'),masa:sign('<path d="M5 7L15 12Q24 8 33 12L43 7V27Q42 38 24 43Q6 38 5 27Z"/><circle cx="15" cy="23" r="7"/><circle cx="33" cy="23" r="7"/><path d="M15 22v2M33 22v2M22 31l2 3 2-3"/>')}
 $('.logo').innerHTML=marks[theme]+'kursatca<b>.com</b>'
 $('nav').innerHTML+=link('defter','Defterim','')
-$('footer').innerHTML='<a href="#ana">← Ana sayfaya dön</a><a href="#yazi/6">Kürşat Çelik</a><a href="mailto:kursat@kursatca.com">kursat@kursatca.com</a>'
+$('footer').innerHTML='<a href="#ana">← Ana sayfaya dön</a><a href="#yazi/6">Kürşat Çelik</a><a href="/contact">İletişim</a><a href="/terms">Koşullar ve gizlilik</a><a href="mailto:kursat@kursatca.com">kursat@kursatca.com</a>'
 const trips=[[42,'İstanbul’un fethi','Fatih Sultan Mehmed'],[47,'Bir seyyahın gözünden','Seyahatnamelerde Osmanlı'],[64,'İmparatorluğun son yüzyılı','Osmanlı’da fikir akımları']]
 let stop=0
 function trip(n){stop=(n+3)%3;let [k,txt,name]=trips[stop],t=T.find(t=>t.deck===k)

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Asya Hun, I. Göktürk, II. Göktürk ve Uygur devletlerini üç boyutlu harita ve etkinliklerle keşfet. 6. sınıf sosyal bilgiler.">
+<link rel="canonical" href="https://kursatca.com/ilk-turk-devletleri/">
+<link rel="icon" type="image/png" href="/kc-v26/arma.png">
+<title>İlk Türk Devletleri: 3B Harita ve Etkinlikler</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body class="ana">
+<canvas id="tuval" aria-label="Üç boyutlu sahne"></canvas>
+<div id="etiketler"></div>
+<div class="golge ust"></div><div class="golge alt"></div>
+
+<header id="ust">
+  <button id="evBtn" class="marka"><span class="tamga" aria-hidden="true">𐱅𐰇𐰼𐰜</span><span>İlk Türk Devletleri</span></button>
+  <span id="devAd"></span>
+  <div class="araclar">
+    <button id="taslarBtn"><svg viewBox="0 0 24 24"><path d="M7 21V6l5-3 5 3v15M4 21h16M10 9h4M10 13h4"/></svg><span>Kavram Taşı <b id="tasSay">0</b></span></button>
+    <button id="kameraBtn" title="Görünümü sıfırla (C)" aria-label="Görünümü sıfırla"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></button>
+    <button id="kalemBtn" title="Ekrana çiz (D)" aria-label="Kalem"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/></svg></button>
+    <button id="muzikBtn" title="Fon müziğini aç veya kapat" aria-label="Fon müziği"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button>
+    <button id="sesBtn" title="Sesi aç veya kapat" aria-label="Ses"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="dalga" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+    <button id="tamBtn" title="Tam ekran (F)" aria-label="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section id="baslik"><h1></h1><p></p></section>
+  <aside id="kart" hidden></aside>
+  <section id="perde" hidden></section>
+  <section id="konsol"></section>
+</main>
+
+<section id="zaman" aria-label="Zaman çizgisi">
+  <button id="oynatBtn" aria-label="Zamanı oynat"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+  <div id="ray"><div id="dilimler"></div><div id="tutamac" role="slider" tabindex="0" aria-label="Yıl" aria-valuemin="-220" aria-valuemax="840"><b></b></div></div>
+  <button id="ortakBtn">Ortak Miras<small>4 etkinlik</small></button>
+</section>
+
+<footer id="alt">
+  <button id="onceki">Önceki</button>
+  <nav id="duraklar" aria-label="Duraklar"></nav>
+  <button id="sonraki">Sonraki</button>
+</footer>
+
+<canvas id="cizim"></canvas>
+<div id="kalemKutu" hidden>
+  <button data-r="#ffd766" style="--r:#ffd766" class="on" aria-label="Sarı"></button><button data-r="#ff6b57" style="--r:#ff6b57" aria-label="Kırmızı"></button><button data-r="#6fd3ff" style="--r:#6fd3ff" aria-label="Mavi"></button><button data-r="#ffffff" style="--r:#ffffff" aria-label="Beyaz"></button>
+  <button id="cizSil">Temizle</button><button id="cizKapat">Kapat</button>
+</div>
+<dialog id="pencere"></dialog>
+
+<script src="lib/three.min.js?v=1"></script>
+<script src="harita.js?v=1"></script>
+<script src="scenes3d.js?v=1"></script>
+<script src="app.js?v=1"></script>
+<script src="duraklar.js?v=1"></script>
+<script>Uygulama.baslat();</script>
+</body>
+</html>

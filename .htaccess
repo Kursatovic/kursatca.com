@@ -39,6 +39,10 @@ RewriteEngine On
   SetEnvIf Request_URI "^/osmanli-ordugahi/prototip/" is_non_public_page
   Header set X-Robots-Tag "noindex, follow" env=is_pdf_viewer
   Header set X-Robots-Tag "noindex, follow" env=is_non_public_page
+  # Agent discovery: point to llms.txt and the Markdown homepage.
+  SetEnvIf Request_URI "^/(index\.(html|markdown))?$" is_home
+  Header set Link "</llms.txt>; rel=alternate, </index.markdown>; rel=alternate" env=is_home
+  Header append Vary "Accept" env=is_home
 </IfModule>
 
 # Interactive Ottoman encampment assets. Explicit types keep JSON UTF-8 and
@@ -46,6 +50,10 @@ RewriteEngine On
 AddType application/json .json
 AddCharset UTF-8 .json
 AddType model/gltf-binary .glb
+AddType "text/markdown; charset=UTF-8" .markdown
+<Files "llms.txt">
+  ForceType "text/plain; charset=UTF-8"
+</Files>
 
 # Force every public URL variant to one canonical shape:
 # https://kursatca.com/...
@@ -68,6 +76,12 @@ RewriteRule ^egitim/kuresel-baglantilar-atolyesi\.html$ https://kursatca.com/egi
 RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^ https://kursatca.com%{REQUEST_URI} [L,NE,R=301]
+
+# Agent-ready addresses.
+RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+RewriteRule ^$ /index.markdown [L]
+RewriteRule ^mcp$ /mcp.php [L]
+RewriteRule ^about$ https://kursatca.com/hakkimda [L,NE,R=301]
 
 # Keep top-level pages extensionless even when same-named folders exist.
 RewriteRule ^(egitim|yapay-zeka|blog)/$ /$1 [L,NE,R=301]

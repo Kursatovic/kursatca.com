@@ -6,7 +6,7 @@ document.addEventListener('wheel',e=>{if(!$('.doors')||mapDialog.open||Math.abs(
 let lastWheel=0
 function refresh(){
 if($('.doors')){
-$('.choices').innerHTML='<a href="#kesif">Keşifler</a><a href="/kc-v26/dersler/">Konu dizini</a><button onclick="openMap()">Site haritası</button>'
+$('.choices').innerHTML='<a href="#kesif">Keşifler</a><a href="/kc-v26/dersler/">Konu dizini</a><button onclick="openMap()">Site haritası</button><a href="/contact">İletişim</a><a href="/terms">Koşullar</a>'
 }
 if($('.read')&&viewHash()==='#yazi/6')$('.read img').src='/kc-v26/portre.webp'
 if($('.stage'))ink()
