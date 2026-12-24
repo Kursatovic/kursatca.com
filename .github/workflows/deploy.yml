@@ -11,44 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Validate proposed FTPS server against existing address
-        id: validated
-        env:
-          OLD_SERVER: ${{ secrets.FTP_SERVER }}
-          NEW_SERVER: ${{ secrets.FTP_SERVER_FTPS }}
-        run: |
-          node <<'NODE'
-          const dns = require('node:dns').promises;
-          const net = require('node:net');
-          const fs = require('node:fs');
-          (async () => {
-            const ip = process.env.OLD_SERVER.trim();
-            const host = process.env.NEW_SERVER.trim().toLowerCase();
-            if (!net.isIP(ip) || !/^[a-z0-9-]+\.hstgr\.io$/.test(host)) throw new Error('Unexpected server format');
-            const candidates = [host, host.replace(/^server([0-9]+)\./,'srv$1.')];
-            for (const [index, candidate] of candidates.entries()) {
-              let addresses;
-              try { addresses = await dns.lookup(candidate, {all:true}); } catch { continue; }
-              if (!addresses.some(a=>a.address===ip)) continue;
-              console.log('::add-mask::' + candidate);
-              fs.appendFileSync(process.env.GITHUB_OUTPUT, 'hostname=' + candidate + '\n');
-              console.log('Provider hostname matches existing FTP IP; candidate ' + (index+1));
-              return;
-            }
-            throw new Error('No provider hostname matched existing FTP IP');
-          })().catch(e=>{ console.error('Hostinger host validation failed:',e.code||e.message);process.exit(1); });
-          NODE
       - name: 🚚 En güncel kodları al
         uses: actions/checkout@v4
+      
       - name: 📂 FTP ile Hostinger'a Gönder
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
-          server: ${{ steps.validated.outputs.hostname }}
+          server: ${{ secrets.FTP_SERVER_FTPS }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
-          dry-run: true
           security: strict
+          dry-run: true
           log-level: minimal
           server-dir: /domains/kursatca.com/public_html/
           state-name: .ftp-deploy-sync-state-v5.json
