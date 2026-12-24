@@ -14,6 +14,26 @@ jobs:
       - name: 🚚 En güncel kodları al
         uses: actions/checkout@v4
       
+      - name: Verify and pin the Hostinger FTPS endpoint
+        env:
+          FTP_IP: ${{ secrets.FTP_SERVER }}
+          FTPS_HOST: ${{ secrets.FTP_SERVER_FTPS }}
+        run: |
+          python3 - <<'PY'
+          import ipaddress, os, re, socket, subprocess
+          ip = str(ipaddress.IPv4Address(os.environ["FTP_IP"].strip()))
+          host = os.environ["FTPS_HOST"].strip().lower()
+          if not re.fullmatch(r"srv[0-9]+\.hstgr\.io", host):
+              raise SystemExit("Unexpected Hostinger FTPS hostname")
+          # Bind this TLS hostname to the hosting plan's existing FTP IP on the temporary runner.
+          subprocess.run(["sudo", "tee", "-a", "/etc/hosts"],
+                         input=f"\n{ip} {host}\n", text=True,
+                         stdout=subprocess.DEVNULL, check=True)
+          addresses = {item[4][0] for item in socket.getaddrinfo(host, 21, socket.AF_UNSPEC, socket.SOCK_STREAM)}
+          if addresses != {ip}:
+              raise SystemExit("FTPS endpoint could not be pinned safely")
+          print("Verified FTPS endpoint pinned to the existing FTP IP.")
+          PY
       - name: 📂 FTP ile Hostinger'a Gönder
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
