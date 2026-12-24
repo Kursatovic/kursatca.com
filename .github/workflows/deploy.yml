@@ -17,10 +17,11 @@ jobs:
       - name: 📂 FTP ile Hostinger'a Gönder
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ secrets.FTP_SERVER_FTPS }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
+          security: strict
           server-dir: /domains/kursatca.com/public_html/
           state-name: .ftp-deploy-sync-state-v5.json
           timeout: 120000
