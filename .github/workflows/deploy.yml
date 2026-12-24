@@ -14,10 +14,36 @@ jobs:
       - name: 🚚 En güncel kodları al
         uses: actions/checkout@v4
       
+      - name: Resolve and validate Hostinger FTPS hostname
+        id: verified-host
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        run: |
+          node <<'NODE'
+          const dns = require('node:dns').promises;
+          const net = require('node:net');
+          const fs = require('node:fs');
+          (async () => {
+            const ip = process.env.FTP_SERVER.trim();
+            if (!net.isIP(ip)) throw new Error('Expected existing FTP server IP');
+            const ptrs = await dns.reverse(ip);
+            for (const ptr of ptrs) {
+              const host = ptr.toLowerCase().replace(/\.$/, '');
+              if (!/^[a-z0-9-]+\.hstgr\.io$/.test(host)) continue;
+              const addresses = await dns.lookup(host, {all: true});
+              if (!addresses.some(a => a.address === ip)) continue;
+              console.log('::add-mask::' + host);
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, 'hostname=' + host + '\n');
+              console.log('Hostinger hostname matched existing FTP server IP.');
+              return;
+            }
+            throw new Error('No matching Hostinger certificate hostname in reverse DNS; verify hPanel server name');
+          })().catch(() => { console.error('No verified Hostinger server name found.'); process.exit(1); });
+          NODE
       - name: 📂 FTP ile Hostinger'a Gönder
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ steps.verified-host.outputs.hostname }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
