@@ -1,15 +1,15 @@
-name: Siteyi Otomatik Yayınla (Deploy to Hostinger)
+name: FTPS baglanti testi (dry-run)
 
 on:
   push:
     branches:
-      - master
-      - main
+      - test/hostinger-ftps-dry-run
 
 jobs:
   web-deploy:
     name: 🎉 Canlıya Al
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: 🚚 En güncel kodları al
         uses: actions/checkout@v4
@@ -21,6 +21,9 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
+          dry-run: true
+          security: strict
+          log-level: minimal
           server-dir: /domains/kursatca.com/public_html/
           state-name: .ftp-deploy-sync-state-v5.json
           timeout: 120000
